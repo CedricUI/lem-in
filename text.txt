@@ -1,0 +1,5 @@
+GO Language is a statically compiled programming language, 
+It is an open-source language. It was designed at Google by Rob Pike, 
+Ken Thompson, and Robert Grieserner. It is also known as Golang. 
+Go language is a general-purpose programming language mainly meant 
+for building large scale complex software.
