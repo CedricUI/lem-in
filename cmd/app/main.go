@@ -12,7 +12,14 @@ func main() {
 		return
 	}
 
-	fileName := "../../" + os.Args[1]
+	filePath := "../../" + os.Args[1]
+	fmt.Println(filePath)
 
-	utils.FileRead(fileName)
+	textArray, err := utils.FileRead(filePath)
+	if err != nil {
+		fmt.Println("Erreur : ", err)
+		return
+	}
+
+	fmt.Println(textArray)
 }

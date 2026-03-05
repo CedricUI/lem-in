@@ -2,17 +2,15 @@ package utils
 
 import (
 	"bufio"
-	"fmt"
 	"os"
 )
 
-// fileRead() permet de lire un fichier et d'envoyer une erreur
-// si celui-ci n'est pas trouvé ou un tableau de string si le text est trouvé.
+// FileRead() permet de lire un fichier et renvoie un tableau de string.
+// Si ce fichier n'est pas trouvé il envoie une erreur.
 func FileRead(fileName string) ([]string, error) {
 	var strArray []string
 	file, err := os.Open(fileName)
 	if err != nil {
-		fmt.Println("Erreur : ", err)
 		return nil, err
 	}
 
@@ -20,9 +18,8 @@ func FileRead(fileName string) ([]string, error) {
 	scanner.Split(bufio.ScanLines)
 
 	for scanner.Scan() {
-		line := scanner.Text()
-		fmt.Println(line)
-		strArray = append(strArray, line)
+		word := scanner.Text()
+		strArray = append(strArray, word)
 	}
 
 	file.Close()
