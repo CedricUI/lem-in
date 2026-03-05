@@ -73,3 +73,16 @@ Répartir les fourmis le long des chemins tout en évitant les collisions.
 
 - Aller dans le dossier `app`  
 - Ouvrir le terminale et taper la commande : `go run . test0.txt`
+
+### Avancement
+
+- [x] Lire un fichier en Go
+- [ ] Parser le nombre de fourmis
+- [ ] Parser les rooms
+- [ ] Parser les liens
+- [ ] Valider les erreurs
+- [ ] Construire un graphe
+- [ ] Trouver les chemins avec BFS
+- [ ] Gérer plusieurs chemins
+- [ ] Simuler les déplacements des fourmis
+- [ ] Afficher le résultat
