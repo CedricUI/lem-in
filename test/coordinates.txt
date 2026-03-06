@@ -1,8 +1,1 @@
 package test
-
-import "fmt"
-
-func Coordinates(str []string) (x, y int) {
-	fmt.Println("STR : ", str)
-	return x, y
-}
