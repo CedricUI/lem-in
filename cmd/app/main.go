@@ -13,13 +13,27 @@ func main() {
 	}
 
 	filePath := "../../" + os.Args[1]
-	fmt.Println(filePath)
 
 	textArray, err := utils.FileRead(filePath)
+
 	if err != nil {
 		fmt.Println("Erreur : ", err)
 		return
 	}
+	fmt.Println("- Tableau du parcours :\n", textArray)
 
-	fmt.Println(textArray)
+	newTextArray := utils.DeleteOptions(textArray)
+	fmt.Println("- Suppression des options :\n", newTextArray)
+
+	roomMap, err := utils.ParseRoom(newTextArray)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Println("- Tableau des Rooms:")
+	for i := range roomMap {
+		fmt.Printf("Name: %v, X: %v, Y: %v\n", roomMap[i].Name, roomMap[i].X, roomMap[i].X)
+	}
+
 }
