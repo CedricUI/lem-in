@@ -77,9 +77,9 @@ Répartir les fourmis le long des chemins tout en évitant les collisions.
 ### Avancement
 
 - [x] Lire un fichier en Go
-- [ ] Parser le nombre de fourmis
-- [ ] Parser les rooms
-- [ ] Parser les liens
+- [ ] Parser le nombre de fourmis (En cours par Séb)
+- [x] Parser les rooms
+- [ ] Parser les liens (En cours par Céd)
 - [ ] Valider les erreurs
 - [ ] Construire un graphe
 - [ ] Trouver les chemins avec BFS
