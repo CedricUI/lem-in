@@ -77,7 +77,7 @@ Répartir les fourmis le long des chemins tout en évitant les collisions.
 ### Avancement
 
 - [x] Lire un fichier en Go
-- [ ] Parser le nombre de fourmis (En cours par Séb)
+- [x] Parser le nombre de fourmis (En cours par Séb)
 - [x] Parser les rooms
 - [ ] Parser les liens (Effectuer par Séb)
 - [ ] Valider les erreurs (Effectuer par Séb)
