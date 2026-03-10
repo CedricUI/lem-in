@@ -9,10 +9,11 @@ import "errors"
 // Si A va vers B alors B va vers A
 //Exemple : A->B et B->A donc 2 de clés pour 1 lien
 
-/***** Mémo
+/*
+**** Mémo
 Quand tu lis une connexion :
 
-X-Y
+# X-Y
 
 Ton cerveau doit penser :
 
@@ -20,11 +21,6 @@ Ton cerveau doit penser :
 2. ajouter Y comme voisin de X
 3. ajouter X comme voisin de Y
 */
-
-var Graphe = map[string][]string{
-	"0": {"4", "6"},
-	"1": {"2", "3"},
-}
 
 func Graph(links [][]string) (map[string][]string, error) {
 	mapGraph := map[string][]string{}

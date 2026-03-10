@@ -60,11 +60,14 @@ func main() {
 	link, err := MapLink(newTextArray, roomMap)
 	fmt.Println(link)
 
+	var links = [][]string{{"0", "4"}, {"0", "6"}, {"1", "2"}, {"1", "3"}}
+	mapGraph, err := test.Graph(links)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	fmt.Println("Graphe = ", test.Graphe)
+	fmt.Println("- Tableau des Graph:")
+	fmt.Println(mapGraph)
 }
 
 func MapLink(newTextArray []string, roomMap []*models.Room) ([]string, error) {
