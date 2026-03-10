@@ -2,8 +2,11 @@ package main
 
 import (
 	"fmt"
+	"lem-in/internal/models"
 	"lem-in/internal/utils"
 	"os"
+	"strings"
+	"errors"
 )
 
 func main() {
@@ -33,7 +36,56 @@ func main() {
 
 	fmt.Println("- Tableau des Rooms:")
 	for i := range roomMap {
-		fmt.Printf("Name: %v, X: %v, Y: %v\n", roomMap[i].Name, roomMap[i].X, roomMap[i].X)
+		fmt.Printf("Name: %v, X: %v, Y: %v\n", roomMap[i].Name, roomMap[i].X, roomMap[i].Y)
 	}
 
+// 	// créer la map des noms de rooms
+// 	rooms := make(map[string]bool)
+// 	for i := range roomMap {
+// 		rooms[roomMap[i].Name] = true
+// 	}
+// fmt.Println("- Rooms existantes :", rooms)
+
+// fmt.Println("- Tableau des liens :")
+// 	for _, line := range newTextArray {
+// 		if strings.Contains(line, "-") {
+// 			link := utils.ParseLink(line, rooms)
+// 			if link != nil {
+// 				fmt.Println(link)
+// 			}
+// 		}
+// 	}
+
+	link, err := MapLink(newTextArray, roomMap)
+	fmt.Println(link)
+
+	if err != nil{
+	fmt.Println(err)
+	return
+	}
+}
+
+
+
+func MapLink(newTextArray []string, roomMap []*models.Room)([]string, error){
+var link []string
+	// créer la map des noms de rooms
+	rooms := make(map[string]bool)
+	for i := range roomMap {
+		rooms[roomMap[i].Name] = true
+	}
+fmt.Println("- Rooms existantes :", rooms)
+
+fmt.Println("- Tableau des liens :")
+	for _, line := range newTextArray {
+		if strings.Contains(line, "-") {
+			link = utils.ParseLink(line, rooms)
+			if link != nil {
+				fmt.Println(link)
+			}else{
+				return nil, errors.New("links est vide")
+			}
+		}
+	}
+	return link, nil
 }
