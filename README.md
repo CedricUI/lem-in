@@ -82,7 +82,22 @@ Répartir les fourmis le long des chemins tout en évitant les collisions.
 - [x] Parser les liens (Effectuer par Séb)
 - [ ] Valider les erreurs (Effectuer par Séb)
 - [x] Construire un graphe 
-- [ ] Trouver les chemins avec BFS (En cours par Céd)
+
+**Avant de poursuivre, grosssssse refacto !**
+- Supprimer les commentaires inutiles
+- Ajouter les commentaires utiles
+- Vérifier les noms des varibles et des fonctions
+- Créer une fonction qui sépare le texte en 4 entitées distinctes et vérifie la conformité du fichier texte en retournant une erreur :
+    1. le nombre de fournis
+    2. la possiton des rooms
+    3. les tunnels entre les rooms
+    4. les erreurs
+
+    Les erreurs permettrons de gèrer la sécurite du programme pour ne pas qu'il plante. Exemple : vérifier si le texte commence bien par le nombre de fournis, si les rooms on bien un axe X et Y, si les liens ne contient pas de doublons etc .
+
+ En résumé, c'est une fonction qui sépare le texte en 3 données si conforme, sinon renvoie une erreur.
+
+- [ ] Trouver les chemins avec BFS (En cours par Céd et Séb)
 - [ ] Gérer plusieurs chemins
 - [ ] Simuler les déplacements des fourmis
 - [ ] Afficher le résultat
