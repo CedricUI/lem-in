@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"lem-in/internal/models"
 	"lem-in/internal/utils"
-	"lem-in/test"
 	"os"
 	"strings"
 )
@@ -57,11 +56,11 @@ func main() {
 	// 		}
 	// 	}
 
-	link, err := MapLink(newTextArray, roomMap)
-	fmt.Println(link)
+	links, err := MapLink(newTextArray, roomMap)
+	fmt.Println("links:\n", links)
 
-	var links = [][]string{{"0", "4"}, {"0", "6"}, {"1", "2"}, {"1", "3"}}
-	mapGraph, err := test.Graph(links)
+	// var links = [][]string{{"0", "4"}, {"0", "6"}, {"1", "2"}, {"1", "3"}}
+	mapGraph, err := utils.Graph(links)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -70,8 +69,9 @@ func main() {
 	fmt.Println(mapGraph)
 }
 
-func MapLink(newTextArray []string, roomMap []*models.Room) ([]string, error) {
+func MapLink(newTextArray []string, roomMap []*models.Room) ([][]string, error) {
 	var link []string
+	var links [][]string
 	// créer la map des noms de rooms
 	rooms := make(map[string]bool)
 	for i := range roomMap {
@@ -84,11 +84,12 @@ func MapLink(newTextArray []string, roomMap []*models.Room) ([]string, error) {
 		if strings.Contains(line, "-") {
 			link = utils.ParseLink(line, rooms)
 			if link != nil {
+				links = append(links, link)
 				fmt.Println(link)
 			} else {
 				return nil, errors.New("links est vide")
 			}
 		}
 	}
-	return link, nil
+	return links, nil
 }
