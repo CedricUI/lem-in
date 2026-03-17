@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 )
-
+//Cette fonction sert à lire et vérifier un lien entre deux rooms.
 func ParseLink(ligne string, rooms map[string]bool) ([]string, error){
  parts := strings.Split(ligne, "-" )
 
