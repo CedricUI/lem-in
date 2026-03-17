@@ -1,12 +1,9 @@
 package main
 
 import (
-	"errors"
 	"fmt"
-	"lem-in/internal/models"
 	"lem-in/internal/utils"
 	"os"
-	"strings"
 )
 
 func main() {
@@ -17,29 +14,29 @@ func main() {
 
 	filePath := "../../" + os.Args[1]
 
-	textArray, err := utils.FileRead(filePath)
+	lines, err := utils.ReadFile(filePath)
 
 	if err != nil {
 		fmt.Println("Erreur : ", err)
 		return
 	}
-	fmt.Println("- Tableau du parcours :\n", textArray)
+	fmt.Println("- Tableau du parcours :\n", lines)
 
-	newTextArray := utils.DeleteOptions(textArray)
-	fmt.Println("- Suppression des options :\n", newTextArray)
+	newlines := utils.DeleteOptions(lines)
+	fmt.Println("- Suppression des options :\n", newlines)
 
-	roomMap, err := utils.ParseRoom(newTextArray)
+	rooms, err := utils.ParseRooms(newlines)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
 	fmt.Println("- Tableau des Rooms:")
-	for i := range roomMap {
-		fmt.Printf("Name: %v, X: %v, Y: %v\n", roomMap[i].Name, roomMap[i].X, roomMap[i].Y)
+	for i := range rooms {
+		fmt.Printf("Name: %v, X: %v, Y: %v\n", rooms[i].Name, rooms[i].X, rooms[i].Y)
 	}
 
-	links, err := MapLink(newTextArray, roomMap)
+	links, err := utils.ParseLinks(newlines, rooms)
 	fmt.Println("links:\n", links)
 
 	mapGraph, err := utils.Graph(links)
@@ -49,29 +46,4 @@ func main() {
 	}
 	fmt.Println("- Tableau des Graph:")
 	fmt.Println(mapGraph)
-}
-
-func MapLink(newTextArray []string, roomMap []*models.Room) ([][]string, error) {
-	var link []string
-	var links [][]string
-	// créer la map des noms de rooms
-	rooms := make(map[string]bool)
-	for i := range roomMap {
-		rooms[roomMap[i].Name] = true
-	}
-	fmt.Println("- Rooms existantes :", rooms)
-
-	fmt.Println("- Tableau des liens :")
-	for _, line := range newTextArray {
-		if strings.Contains(line, "-") {
-			link, _ = utils.ParseLink(line, rooms)
-			if link != nil {
-				links = append(links, link)
-				fmt.Println(link)
-			} else {
-				return nil, errors.New("links est vide")
-			}
-		}
-	}
-	return links, nil
 }
