@@ -2,8 +2,9 @@ package main
 
 import (
 	"fmt"
-	"lem-in/internal/utils"
+	"lem-in/pkg/utils"
 	"os"
+	"lem-in/pkg/parses"
 )
 
 func main() {
@@ -25,7 +26,7 @@ func main() {
 	newlines := utils.DeleteOptions(lines)
 	fmt.Println("- Suppression des options :\n", newlines)
 
-	rooms, err := utils.ParseRooms(newlines)
+	rooms, err := parses.ParseRooms(newlines)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -36,7 +37,7 @@ func main() {
 		fmt.Printf("Name: %v, X: %v, Y: %v\n", rooms[i].Name, rooms[i].X, rooms[i].Y)
 	}
 
-	links, err := utils.ParseLinks(newlines, rooms)
+	links, err := parses.ParseLinks(newlines, rooms)
 	fmt.Println("links:\n", links)
 
 	mapGraph, err := utils.Graph(links)
