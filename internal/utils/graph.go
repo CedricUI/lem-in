@@ -9,7 +9,7 @@ import (
 // Cette fonction sert à construire un graphe non orienté à partir d’une liste de liens entre des rooms.
 // Si le graphe est valide la fonction returne un tableau de map, sinon une erreur.
 func Graph(links [][]string) (map[string][]string, error) {
-	mapGraph := map[string][]string{}
+	graphs := map[string][]string{}
 
 // Vérifie la validité des liens avant de construire le graphe
 	err := checkLinks(links)
@@ -21,11 +21,11 @@ func Graph(links [][]string) (map[string][]string, error) {
 	// Comme le graphe est non orienté, chaque room est ajoutée
 	// dans la liste des voisins de l'autre.
 	for _, link := range links {
-		mapGraph[link[0]] = append(mapGraph[link[0]], link[1])
-		mapGraph[link[1]] = append(mapGraph[link[1]], link[0])
+		graphs[link[0]] = append(graphs[link[0]], link[1])
+		graphs[link[1]] = append(graphs[link[1]], link[0])
 	}
 
-	return mapGraph, nil
+	return graphs, nil
 }
 
 // checkLinks vérifie la validité des liens fournis.

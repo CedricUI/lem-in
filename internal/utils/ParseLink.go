@@ -3,20 +3,52 @@ package utils
 import (
 	"fmt"
 	"strings"
+	"errors"
+	"lem-in/internal/models"
 )
+
+// ParseLinks extrait les liens valides entre rooms.
+// Vérifie chaque ligne avec parsedLink().
+// Retourne la liste des liens ou une erreur.
+func ParseLinks(Lines []string, roomModels []*models.Room) ([][]string, error) {
+	var link []string
+	var links [][]string
+	// créer la map des noms de rooms
+	rooms := make(map[string]bool)
+	for i := range roomModels {
+		rooms[roomModels[i].Name] = true
+	}
+	fmt.Println("- Rooms existantes :", rooms)
+
+	fmt.Println("- Tableau des liens :")
+	for _, line := range Lines {
+		if strings.Contains(line, "-") {
+			link, _ = parsedLink(line, rooms)
+			if link != nil {
+				links = append(links, link)
+				fmt.Println(link)
+			} else {
+				return nil, errors.New("links est vide")
+			}
+		}
+	}
+	return links, nil
+}
+
+
 //Cette fonction sert à lire et vérifier un lien entre deux rooms.
-func ParseLink(ligne string, rooms map[string]bool) ([]string, error){
- parts := strings.Split(ligne, "-" )
+func parsedLink(ligne string, rooms map[string]bool) ([]string, error){
+ split := strings.Split(ligne, "-" )
 
 // vérification du format
- if len(parts) != 2 {
+ if len(split) != 2 {
 		return nil, fmt.Errorf("Format de lien invalide")
  }
 
 // TrimSpace pour éviter les erreurs d'espace
 // vérification si le nom de la room est vide
-roomA := strings.TrimSpace(parts[0])
-roomB := strings.TrimSpace(parts[1])
+roomA := strings.TrimSpace(split[0])
+roomB := strings.TrimSpace(split[1])
  
 // verification si le non de la room es vide et retoune un ereur
 	if roomA == "" || roomB == "" {
