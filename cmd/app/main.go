@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
+	"lem-in/pkg/parses"
 	"lem-in/pkg/utils"
 	"os"
-	"lem-in/pkg/parses"
 )
 
 func main() {
@@ -21,9 +21,18 @@ func main() {
 		fmt.Println("Erreur : ", err)
 		return
 	}
+	antstest, linkstest, roomstest, errtest := parses.DataParses(lines)
+	fmt.Println("retour de la func main", antstest, linkstest, roomstest, errtest)
+
+	if errtest != nil {
+		fmt.Printf("Erreur de format: %v", errtest)
+		return
+	}
+
 	fmt.Println("- Tableau du parcours :\n", lines)
 
 	newlines := utils.DeleteOptions(lines)
+
 	fmt.Println("- Suppression des options :\n", newlines)
 
 	rooms, err := parses.ParseRooms(newlines)
