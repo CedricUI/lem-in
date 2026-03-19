@@ -21,39 +21,38 @@ func main() {
 		fmt.Println("Erreur : ", err)
 		return
 	}
-	antstest, linkstest, roomstest, errtest := parses.DataParses(lines)
-	fmt.Println("retour de la func main", antstest, linkstest, roomstest, errtest)
-
+	antstest, roomstest, linkstest, errtest := parses.DataParses(lines)
 	if errtest != nil {
 		fmt.Printf("Erreur de format: %v", errtest)
 		return
 	}
+	fmt.Printf("**** Retour de la func main ****\nants : %d\nrooms : %v\nlinks %v\n", antstest, roomstest, linkstest)
 
-	fmt.Println("- Tableau du parcours :\n", lines)
+	// fmt.Println("- Tableau du parcours :\n", lines)
 
-	newlines := utils.DeleteOptions(lines)
+	// newlines := utils.DeleteOptions(lines)
 
-	fmt.Println("- Suppression des options :\n", newlines)
+	// fmt.Println("- Suppression des options :\n", newlines)
 
-	rooms, err := parses.ParseRooms(newlines)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
+	// rooms, err := parses.ParseRooms(newlines)
+	// if err != nil {
+	// 	fmt.Println(err)
+	// 	return
+	// }
 
-	fmt.Println("- Tableau des Rooms:")
-	for i := range rooms {
-		fmt.Printf("Name: %v, X: %v, Y: %v\n", rooms[i].Name, rooms[i].X, rooms[i].Y)
-	}
+	// fmt.Println("- Tableau des Rooms:")
+	// for i := range rooms {
+	// 	fmt.Printf("Name: %v, X: %v, Y: %v\n", rooms[i].Name, rooms[i].X, rooms[i].Y)
+	// }
 
-	links, err := parses.ParseLinks(newlines, rooms)
-	fmt.Println("links:\n", links)
+	// links, err := parses.ParseLinks(newlines, rooms)
+	// fmt.Println("links:\n", links)
 
-	mapGraph, err := utils.Graph(links)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Println("- Tableau des Graph:")
-	fmt.Println(mapGraph)
+	// mapGraph, err := utils.Graph(links)
+	// if err != nil {
+	// 	fmt.Println(err)
+	// 	return
+	// }
+	// fmt.Println("- Tableau des Graph:")
+	// fmt.Println(mapGraph)
 }
