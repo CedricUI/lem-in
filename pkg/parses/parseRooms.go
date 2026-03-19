@@ -2,7 +2,7 @@ package parses
 
 import(
 	"strings"
-	"fmt"
+	// "fmt"
 	"strconv"
 	"lem-in/internal/models"
 	)
@@ -24,10 +24,10 @@ func ParseRooms(lines []string) ([]*models.Room, error) {
 		}
 
 	// Découpe la ligne en trois éléments : nom, x, y
-		numbers := strings.Split(lines[i], " ")
-		if len(numbers) != 3 {
-			return nil, fmt.Errorf("ligne invalide: %s. Format attendu: <Nom> <x> <y>", lines[i])
-		}
+		 numbers := strings.Split(lines[i], " ")
+		// if len(numbers) != 3 {
+		// 	return nil, fmt.Errorf("ligne invalide: %s. Format attendu: <Nom> <x> <y>", lines[i])
+		// }
 
 		x, err := strconv.Atoi(numbers[1])
 		y, err := strconv.Atoi(numbers[2])
