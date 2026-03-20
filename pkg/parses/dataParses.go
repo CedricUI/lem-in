@@ -59,6 +59,11 @@ func checkData(ants int, rooms, links []string) (err error) {
 		return err
 	}
 
+	err = findRoom(rooms, links)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -71,6 +76,7 @@ func checkAnts(ants int) error {
 
 func checkRooms(rooms []string) (err error) {
 	//Ajouter une erreur si les coordonnées sont identiques
+	//Ajouter une erreur si il n'y a pas de coordonnées
 
 	if len(rooms) == 0 {
 		return fmt.Errorf("Aucune room trouvée: %v\n", rooms)
@@ -102,29 +108,65 @@ func checkLinks(links []string) error {
 	//Ajouter une erreur de format de caractère
 
 	if len(links) == 0 {
-		return errors.New("Links est vide")
+		return errors.New("Links est vide\n")
 	}
 
 	for i := 0; i < len(links); i++ {
 		parts1 := strings.Split(links[i], "-")
 		if len(parts1) != 2 {
-			return fmt.Errorf("Seules deux rooms doivent définir un tunnel (link) : %s", links[i])
+			return fmt.Errorf("Seules deux rooms doivent définir un tunnel (link) : %s\n", links[i])
 		}
 
 		for j := i + 1; j < len(links); j++ {
 			parts2 := strings.Split(links[j], "-")
 			if len(parts2) != 2 {
-				return fmt.Errorf("Seules deux rooms doivent définir un tunnel (link): %s", links[j])
+				return fmt.Errorf("Seules deux rooms doivent définir un tunnel (link): %s\n", links[j])
 			}
 
 			if links[i] == links[j] {
-				return fmt.Errorf("Doublon de tunnel (link) : %s. Index : %d et %d", links[i], i, j)
+				return fmt.Errorf("Doublon de tunnel (link) : %s. Index : %d et %d\n", links[i], i, j)
 			}
 
 			if parts1[0] == parts2[1] && parts1[1] == parts2[0] {
-				return fmt.Errorf("Doublon inversé de tunnel (link) : %s et %s. Index : %d et %d", links[i], links[j], i, j)
+				return fmt.Errorf("Doublon inversé de tunnel (link) : %s et %s. Index : %d et %d\n", links[i], links[j], i, j)
 			}
 		}
 	}
+	return nil
+}
+
+func findRoom(rooms, links []string) error {
+	var getRooms []string
+	getRoomLinks := make(map[string]bool)
+
+	for _, room := range rooms {
+		cleanRoom := strings.Split(room, " ")
+		getRooms = append(getRooms, cleanRoom[0])
+	}
+
+	for _, link := range links {
+		cleanLink := strings.Split(link, "-")
+		getRoomLinks[cleanLink[0]] = false
+		getRoomLinks[cleanLink[1]] = false
+	}
+
+	if len(getRooms) < len(getRoomLinks) {
+		return fmt.Errorf("Il y a un tunnel impossible car il y a une room qui n'existe pas: rooms %d != %d\n", len(getRooms), len(getRoomLinks))
+	}
+
+	for _, getRoom := range getRooms {
+		for getRoomLink := range getRoomLinks {
+			if getRoom == getRoomLink {
+				getRoomLinks[string(getRoomLink)] = true
+			}
+		}
+	}
+
+	for room, ok := range getRoomLinks {
+		if ok == false {
+			return fmt.Errorf("Il y a un tunnel impossible car il y a une room qui n'existe pas: rooms %s\n", room)
+		}
+	}
+
 	return nil
 }
