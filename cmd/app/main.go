@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"lem-in/pkg/parses"
+	dataParses "lem-in/pkg/parses/dataPases"
 	"lem-in/pkg/utils"
 	"os"
 )
@@ -21,7 +21,7 @@ func main() {
 		fmt.Println("Erreur : ", err)
 		return
 	}
-	antstest, roomstest, linkstest, errtest := parses.DataParses(lines)
+	antstest, roomstest, linkstest, errtest := dataParses.DataParses(lines)
 	if errtest != nil {
 		fmt.Printf("Erreur de format: %v", errtest)
 		return
