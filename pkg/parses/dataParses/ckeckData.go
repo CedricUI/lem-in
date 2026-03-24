@@ -48,7 +48,7 @@ func findRoom(rooms, links []string) error {
 	}
 
 	if len(getRooms) < len(getRoomLinks) {
-		return fmt.Errorf("Il y a un tunnel impossible car il y a une room qui n'existe pas: rooms %d != %d\n", len(getRooms), len(getRoomLinks))
+		return fmt.Errorf("Tunnel impossible: room inexistant :  %d rooms au lieu de %d\n", len(getRooms), len(getRoomLinks))
 	}
 
 	for _, getRoom := range getRooms {

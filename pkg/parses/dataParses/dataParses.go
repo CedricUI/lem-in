@@ -24,6 +24,7 @@ func DataParses(lines []string) (ants int, rooms, links []string, err error) {
 	}
 
 	for i := 1; i < len(newlines); i++ {
+		newlines[i] = strings.TrimSpace(newlines[i])
 
 		if strings.Contains(newlines[i], " ") && !strings.Contains(newlines[i], "-") {
 			rooms = append(rooms, newlines[i])
