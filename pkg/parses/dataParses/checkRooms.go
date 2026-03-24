@@ -13,11 +13,8 @@ func checkRooms(rooms []string) (err error) {
 	if len(rooms) == 0 {
 		return fmt.Errorf("Aucune room trouvée: %v\n", rooms)
 	}
-
-	fmt.Println("rooms: ", rooms)
-
 	for i := range rooms {
-		numbers := strings.Fields(rooms[i])
+		numbers := strings.Split(rooms[i], " ")
 
 		if len(numbers) != 3 {
 			return fmt.Errorf("Room invalide: [%v]. Format attendu: [<Nom> <x> <y>]\n", rooms[i])
