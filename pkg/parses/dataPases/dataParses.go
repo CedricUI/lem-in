@@ -25,9 +25,9 @@ func DataParses(lines []string) (ants int, rooms, links []string, err error) {
 
 	for i := 1; i < len(newlines); i++ {
 
-		if strings.Contains(newlines[i], " ") {
+		if strings.Contains(newlines[i], " ") && !strings.Contains(newlines[i], "-") {
 			rooms = append(rooms, newlines[i])
-		} else if strings.Contains(newlines[i], "-") {
+		} else if strings.Contains(newlines[i], "-") && !strings.Contains(newlines[i], " ") {
 			links = append(links, newlines[i])
 		} else {
 			return 0, nil, nil, fmt.Errorf("La liaison des tunnels (links) \"%s\" doit être représentée avec ce caractère \"-\" au lieu de \"%c\"\n", newlines[i], newlines[i][1])
