@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"lem-in/pkg/parses"
 	dataParses "lem-in/pkg/parses/dataParses"
 	"lem-in/pkg/utils"
 	"os"
@@ -16,43 +17,28 @@ func main() {
 	filePath := "../../" + os.Args[1]
 
 	lines, err := utils.ReadFile(filePath)
-
 	if err != nil {
 		fmt.Println("Erreur : ", err)
 		return
 	}
-	antstest, roomstest, linkstest, errtest := dataParses.DataParses(lines)
-	if errtest != nil {
-		fmt.Printf("Erreur de format: %v", errtest)
+
+	ants, rooms, links, err := dataParses.DataParses(lines)
+	if err != nil {
+		fmt.Printf("Erreur de format: %v", err)
 		return
 	}
-	fmt.Printf("**** Retour de la func main ****\nants : %d\nrooms : %v\nlinks %v\n", antstest, roomstest, linkstest)
 
-	// fmt.Println("- Tableau du parcours :\n", lines)
+	fmt.Printf("**** Retour de la func main ****\nants : %d\nrooms : %v\nlinks %v\n", ants, rooms, links)
 
-	// newlines := utils.DeleteOptions(lines)
+	room := parses.ParseRooms(rooms)
+	for i := range room {
+		fmt.Printf("Room: %v, X: %v, Y: %v\n", room[i].Name, room[i].X, room[i].Y)
+	}
 
-	// fmt.Println("- Suppression des options :\n", newlines)
+	link := parses.ParseLinks(links)
+	fmt.Println("links:\n", link)
 
-	// rooms, err := parses.ParseRooms(newlines)
-	// if err != nil {
-	// 	fmt.Println(err)
-	// 	return
-	// }
-
-	// fmt.Println("- Tableau des Rooms:")
-	// for i := range rooms {
-	// 	fmt.Printf("Name: %v, X: %v, Y: %v\n", rooms[i].Name, rooms[i].X, rooms[i].Y)
-	// }
-
-	// links, err := parses.ParseLinks(newlines, rooms)
-	// fmt.Println("links:\n", links)
-
-	// mapGraph, err := utils.Graph(links)
-	// if err != nil {
-	// 	fmt.Println(err)
-	// 	return
-	// }
-	// fmt.Println("- Tableau des Graph:")
-	// fmt.Println(mapGraph)
+	mapGraph := utils.Graph(link)
+	fmt.Println("- Tableau des Graph:")
+	fmt.Println(mapGraph)
 }
