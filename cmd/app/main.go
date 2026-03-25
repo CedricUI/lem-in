@@ -22,13 +22,13 @@ func main() {
 		return
 	}
 
-	ants, rooms, links, err := dataParses.DataParses(lines)
+	ants, rooms, links, startEndRoom, err := dataParses.DataParses(lines)
 	if err != nil {
 		fmt.Printf("Erreur de format: %v", err)
 		return
 	}
 
-	fmt.Printf("**** Retour de la func main ****\nants : %d\nrooms : %v\nlinks %v\n", ants, rooms, links)
+	fmt.Printf("**** Retour de la func main ****\nants : %d\nrooms : %v\nlinks : %v\nstartEndRoom: %v\n", ants, rooms, links, startEndRoom)
 
 	room := parses.ParseRooms(rooms)
 	for i := range room {

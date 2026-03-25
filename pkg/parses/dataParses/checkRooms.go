@@ -20,10 +20,10 @@ func checkRooms(rooms []string) (err error) {
 			return fmt.Errorf("Room invalide: [%v]. Format attendu: [<Nom> <x> <y>]\n", rooms[i])
 		}
 
-		for i := 1; i < len(numbers); i++ {
-			_, err = strconv.Atoi(numbers[i])
+		for k := 1; k < len(numbers); k++ {
+			_, err = strconv.Atoi(numbers[k])
 			if err != nil {
-				return fmt.Errorf("Room invalide: %v. Format attendu: un chiffre ou un nombre au lieu de \"%v\"\n", numbers, numbers[i])
+				return fmt.Errorf("Room invalide: %v. Format attendu: un chiffre ou un nombre au lieu de \"%v\"\n", numbers, numbers[k])
 			}
 		}
 

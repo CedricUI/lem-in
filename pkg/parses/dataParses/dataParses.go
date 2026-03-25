@@ -13,14 +13,16 @@ import (
 (1) le nombre de fourmis (ants),
 (2) une slice de rooms,
 (3) une slice de links,
-(4) ainsi qu’une erreur si le format attendu n'est pas le bon.
+(4) une slice de rooms de départ et d'arrivée,
+(5) ainsi qu’une erreur si le format attendu n'est pas le bon.
 */
-func DataParses(lines []string) (ants int, rooms, links []string, err error) {
+func DataParses(lines []string) (ants int, rooms, links, startEndRoom []string, err error) {
+	startEndRoom = GetOptions(lines)
 	newlines := utils.DeleteOptions(lines)
 
 	ants, err = strconv.Atoi(newlines[0])
 	if err != nil {
-		return 0, nil, nil, fmt.Errorf("Nombre de fourmis invalide: %v\n", err)
+		return 0, nil, nil, nil, fmt.Errorf("Nombre de fourmis invalide: %v\n", err)
 	}
 
 	for i := 1; i < len(newlines); i++ {
@@ -35,14 +37,41 @@ func DataParses(lines []string) (ants int, rooms, links []string, err error) {
 		} else if strings.Contains(newlines[i], "-") && !strings.Contains(newlines[i], " ") {
 			links = append(links, newlines[i])
 		} else {
-			return 0, nil, nil, fmt.Errorf("La liaison des tunnels (links) \"%s\" doit être représentée avec ce caractère \"-\" au lieu de \"%c\"\n", newlines[i], newlines[i][1])
+			return 0, nil, nil, nil, fmt.Errorf("La liaison des tunnels (links) \"%s\" doit être représentée avec ce caractère \"-\" au lieu de \"%c\"\n", newlines[i], newlines[i][1])
 		}
 	}
 
 	err = checkData(ants, rooms, links)
 	if err != nil {
-		return 0, nil, nil, err
+		return 0, nil, nil, nil, err
 	}
 
-	return ants, rooms, links, nil
+	return ants, rooms, links, startEndRoom, nil
+}
+func GetOptions(lines []string) (startEndRoom []string) {
+	var startRoom []string
+	var endRoom []string
+	for i, line := range lines {
+		switch {
+		case line == "##start":
+			if i+1 < len(lines) {
+				startRoom = append(startRoom, splitFirstField(lines[i+1]))
+			}
+		case line == "##end":
+			if i+1 < len(lines) {
+				endRoom = append(endRoom, splitFirstField(lines[i+1]))
+			}
+		}
+	}
+	
+	return append(startRoom, endRoom...)
+}
+// splitFirstField retourne le premier mot d'une ligne (avant le premier espace).
+func splitFirstField(line string) string {
+	for i, c := range line {
+		if c == ' ' {
+			return line[:i]
+		}
+	}
+	return line
 }
