@@ -2,6 +2,7 @@ package utils
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 	"strings"
 )
@@ -26,20 +27,33 @@ func ReadFile(fileName string) ([]string, error) {
 	return lines, nil
 }
 
-//DeleteOptions supprime du tableau les lignes contenant les mots
-// "start" ou "end". Ces lignes sont utilisées comme options dans le fichier
-// mais ne représentent pas des rooms ou des tunnels.
+// DeleteOptions supprime du tableau les lignes contenant les mots
+// "##start" ou "##end".
 // La fonction retourne un nouveau tableau sans ces options.
-func DeleteOptions(lines []string) []string {
-    var cleanLines []string
-    for _, word := range lines {
+func DeleteOptions(lines []string) ([]string, error) {
+	var cleanLines []string
+	var options []string
+	end := "##end"
+	start := "##start"
 
-        // Si la ligne ne contient pas "start" ni "end",
-        // elle est conservée dans le nouveau tableau.
-        if !(strings.Contains(word, "start") || strings.Contains(word, "end")) {
-            cleanLines = append(cleanLines, word)
-        }
-    }
-    return cleanLines
+	for _, l := range lines {
+		if strings.Contains(l, start) || strings.Contains(l, end) {
+			options = append(options, l)
+		}
+	}
+
+	if len(options) < 2 {
+		return nil, fmt.Errorf("Option invalide. Exemple de format : %v, %v\n", start, end)
+	}
+
+	for _, line := range lines {
+
+		// Si la ligne ne contient pas "start" ni "end",
+		// elle est conservée dans le nouveau tableau.
+		if !(strings.Contains(line, start) || strings.Contains(line, end)) {
+			cleanLines = append(cleanLines, line)
+		}
+	}
+
+	return cleanLines, nil
 }
-

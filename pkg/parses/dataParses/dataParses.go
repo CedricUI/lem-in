@@ -17,8 +17,14 @@ import (
 (5) ainsi qu’une erreur si le format attendu n'est pas le bon.
 */
 func DataParses(lines []string) (ants int, rooms, links, startEndRoom []string, err error) {
-	startEndRoom = GetOptions(lines)
-	newlines := utils.DeleteOptions(lines)
+	var newlines []string
+
+	startEndRoom = getOptions(lines)
+
+	newlines, err = utils.DeleteOptions(lines)
+	if err != nil {
+		return 0, nil, nil, nil, err
+	}
 
 	ants, err = strconv.Atoi(newlines[0])
 	if err != nil {
@@ -48,7 +54,9 @@ func DataParses(lines []string) (ants int, rooms, links, startEndRoom []string, 
 
 	return ants, rooms, links, startEndRoom, nil
 }
-func GetOptions(lines []string) (startEndRoom []string) {
+
+// getOptions() est une fonction privée qui se trouve dans DataParses et récupère la rooms ##start et ##end.
+func getOptions(lines []string) (startEndRoom []string) {
 	var startRoom []string
 	var endRoom []string
 	for i, line := range lines {
@@ -63,9 +71,10 @@ func GetOptions(lines []string) (startEndRoom []string) {
 			}
 		}
 	}
-	
+
 	return append(startRoom, endRoom...)
 }
+
 // splitFirstField retourne le premier mot d'une ligne (avant le premier espace).
 func splitFirstField(line string) string {
 	for i, c := range line {

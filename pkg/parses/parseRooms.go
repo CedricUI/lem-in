@@ -1,11 +1,12 @@
 package parses
 
 import (
-	"strings"
 	"lem-in/internal/models"
 	"strconv"
+	"strings"
 )
 
+// ParseRooms() sépare la room des ses coordonnées
 func ParseRooms(lines []string) []*models.Room {
 	var rooms []*models.Room
 
