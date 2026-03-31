@@ -18,10 +18,20 @@ import (
 */
 func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom map[string][]string, err error) {
 	var newlines []string
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if line == "" {
+	
+			continue
+		}
+			newlines = append(newlines, line)
+			
+		
+	}
 
-	startEndRoom = getOptions(lines)
+	startEndRoom = getOptions(newlines)
 
-	newlines, err = utils.DeleteOptions(lines)
+	newlines, err = utils.DeleteOptions(newlines)
 	if err != nil {
 		return 0, nil, nil, nil, err
 	}
@@ -47,7 +57,7 @@ func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom m
 		}
 	}
 
-	err = checkData(ants, rooms, links, startEndRoom)
+	err = checkData(ants, rooms, links)
 	if err != nil {
 		return 0, nil, nil, nil, err
 	}
