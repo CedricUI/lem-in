@@ -47,7 +47,7 @@ func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom m
 		}
 	}
 
-	err = checkData(ants, rooms, links)
+	err = checkData(ants, rooms, links, startEndRoom)
 	if err != nil {
 		return 0, nil, nil, nil, err
 	}
