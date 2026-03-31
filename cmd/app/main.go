@@ -14,7 +14,7 @@ func main() {
 		return
 	}
 
-	filePath := "../../" + os.Args[1]
+	filePath := os.Args[1]
 
 	lines, err := utils.ReadFile(filePath)
 	if err != nil {
@@ -41,4 +41,7 @@ func main() {
 	mapGraph := utils.Graph(link)
 	fmt.Println("- Tableau des Graph:")
 	fmt.Println(mapGraph)
+
+	// fmt.Println("Start = ", startEndRoom[0])
+
 }

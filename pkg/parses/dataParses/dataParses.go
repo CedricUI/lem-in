@@ -16,7 +16,7 @@ import (
 (4) une slice de rooms de départ et d'arrivée,
 (5) ainsi qu’une erreur si le format attendu n'est pas le bon.
 */
-func DataParses(lines []string) (ants int, rooms, links, startEndRoom []string, err error) {
+func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom map[string][]string, err error) {
 	var newlines []string
 
 	startEndRoom = getOptions(lines)
@@ -56,23 +56,23 @@ func DataParses(lines []string) (ants int, rooms, links, startEndRoom []string, 
 }
 
 // getOptions() est une fonction privée qui se trouve dans DataParses et récupère la rooms ##start et ##end.
-func getOptions(lines []string) (startEndRoom []string) {
-	var startRoom []string
-	var endRoom []string
+func getOptions(lines []string) (startEndRoom map[string][]string) {
+	startEndRoom = make(map[string][]string)
 	for i, line := range lines {
 		switch {
 		case line == "##start":
 			if i+1 < len(lines) {
-				startRoom = append(startRoom, splitFirstField(lines[i+1]))
+				startEndRoom[line] = append(startEndRoom[line], splitFirstField(lines[i+1]))
+
 			}
 		case line == "##end":
 			if i+1 < len(lines) {
-				endRoom = append(endRoom, splitFirstField(lines[i+1]))
+				startEndRoom[line] = append(startEndRoom[line], splitFirstField(lines[i+1]))
 			}
 		}
 	}
 
-	return append(startRoom, endRoom...)
+	return startEndRoom
 }
 
 // splitFirstField retourne le premier mot d'une ligne (avant le premier espace).
