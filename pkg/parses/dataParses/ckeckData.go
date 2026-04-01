@@ -7,7 +7,7 @@ import (
 
 // checkData est une fonction privée qui est utilisé seulement dans la fonction DataParses.
 // Elle permet de vérifier si le format attendu des données dans le fichier .txt est le bon.
-func checkData(ants int, rooms, links []string ) (err error) {
+func checkData(ants int, rooms, links []string, startEndRoom map[string][]string) (err error) {
 
 	err = findRoom(rooms, links)
 	if err != nil {
@@ -29,6 +29,10 @@ func checkData(ants int, rooms, links []string ) (err error) {
 		return err
 	}
 
+	err = checkStartEndRoom(startEndRoom)
+	if err != nil {
+		return err
+	}
 	return nil
 }
 

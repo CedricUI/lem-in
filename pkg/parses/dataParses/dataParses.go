@@ -21,12 +21,9 @@ func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom m
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
 		if line == "" {
-	
 			continue
 		}
-			newlines = append(newlines, line)
-			
-		
+		newlines = append(newlines, line)
 	}
 
 	startEndRoom = getOptions(newlines)
@@ -57,7 +54,7 @@ func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom m
 		}
 	}
 
-	err = checkData(ants, rooms, links)
+	err = checkData(ants, rooms, links, startEndRoom)
 	if err != nil {
 		return 0, nil, nil, nil, err
 	}
