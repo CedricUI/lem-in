@@ -51,20 +51,14 @@ func main() {
 
 	var queues []string
 	var visited []string
-	var endRooms []string
+	endRooms := make(map[string]bool)
 	visit := make(map[string]bool)
 
-	for endK, endV := range startEndRoom {
-		if endK == "##end" {
-			endRooms = append(endRooms, endV...)
-		}
-	}
-	fmt.Println("endRooms : ", endRooms)
+	// ___________________________________________________________
 
 	for _, roomName := range roomNames {
 		visit[roomName] = false
 	}
-	fmt.Println("visit : ", visit)
 
 	for startK, startV := range startEndRoom {
 		if startK == "##start" {
@@ -72,88 +66,66 @@ func main() {
 		}
 	}
 
-	fmt.Println("visited : ", visited)
-	fmt.Println("queues : ", queues)
-	for _, queue := range queues {
-		visited = append(visited, queue)
-	}
-
-	for _, v := range visited {
-		for visitK, visitV := range visit {
-			if v == visitK && visitV == false {
-				visit[visitK] = true
+	for endK, endV := range startEndRoom {
+		if endK == "##end" {
+			for _, v := range endV {
+				endRooms[v] = false
 			}
 		}
 	}
+
+	fmt.Println("queues de départ : ", queues)
+	fmt.Println("endRooms : ", endRooms)
 
 	fmt.Println()
 	fmt.Println("********************")
 	fmt.Println()
 
-	var checkEndInVisited []string
+	// ___________________________________________________________
+	for _, start := range queues {
+		visit[start] = true
+	}
 
-	//_________________________________________________________
-	// i := false
-	// for i == false {
-	// for len(queues) > 0 {
-	// traitement
-	// }
+	for len(queues) > 0 {
+		current := queues[0]
+		queues = queues[1:]
 
-	fmt.Println("---------------")
+		for _, neighbor := range mapGraph[current] {
+			if !visit[neighbor] {
+				visit[neighbor] = true
+				queues = append(queues, neighbor)
+				visited = append(visited, neighbor)
 
-	fmt.Println("visited : ", visited)
-	fmt.Println("queues : ", queues)
+				fmt.Println()
+				fmt.Printf("%v -> [%v]  \n", current, neighbor)
+				fmt.Println()
+				fmt.Println("current : ", current)
+				fmt.Println("neighbor : ", neighbor)
+				fmt.Println("visited : ", visited)
+				fmt.Println("queues : ", queues)
+				fmt.Println("visit : ", visit)
 
-	var newQueue []string
-	for _, q := range queues {
-		found := false
-		for _, v := range visited {
-			if q == v {
-				found = true
-				break
+				// if !endRooms[] {
+
+				// }
+
 			}
+			// fmt.Println()
+			// fmt.Printf("%v -> [%v]  \n", current, neighbor)
+			// fmt.Println()
+			// fmt.Println("current : ", current)
+			// fmt.Println("visited : ", visited)
+			// fmt.Println("visit : ", visit)
+			// fmt.Println("queues : ", queues)
 		}
-		if !found {
-			newQueue = append(newQueue, q)
-		}
-	}
-	queues = newQueue
 
-	fmt.Println("::::::::::::::::::::::::")
+		// fmt.Println("current : ", current)
+		// fmt.Println("visited : ", visited)
+		// fmt.Println("visit : ", visit)
+		// fmt.Println("queues : ", queues)
 
-	fmt.Println("visited : ", visited)
-	fmt.Println("queues : ", queues)
-
-	fmt.Println("---------------")
-
-	fmt.Println("visit : ", visit)
-
-	for _, r := range visited {
-		neighbors := mapGraph[r]
-		for _, room := range neighbors {
-			if !visit[room] {
-				queues = append(queues, room)
-				visit[room] = true
-			}
-		}
 	}
 
-	fmt.Println("visited : ", visited)
-	fmt.Println("queues : ", queues)
-
-	// implanter queues dans visited
-	visited = append(visited, queues...)
-
-	for _, endRoom := range endRooms {
-		if visit[endRoom] {
-			checkEndInVisited = append(checkEndInVisited, endRoom)
-		}
-	}
-
-	fmt.Println("endRoom : ", endRooms)
-	fmt.Println("checkEndInVisited : ", checkEndInVisited)
-
-	// }
 	//_________________________________________________
 
 }
