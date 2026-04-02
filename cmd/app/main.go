@@ -95,19 +95,29 @@ func main() {
 	//_________________________________________________________
 	// i := false
 	// for i == false {
+	// for len(queues) > 0 {
+	// traitement
+	// }
 
 	fmt.Println("---------------")
 
 	fmt.Println("visited : ", visited)
 	fmt.Println("queues : ", queues)
 
-	for _, v := range visited {
-		for _, q := range queues {
-			if visited != nil && queues != nil && v == q {
-				queues = nil
+	var newQueue []string
+	for _, q := range queues {
+		found := false
+		for _, v := range visited {
+			if q == v {
+				found = true
+				break
 			}
 		}
+		if !found {
+			newQueue = append(newQueue, q)
+		}
 	}
+	queues = newQueue
 
 	fmt.Println("::::::::::::::::::::::::")
 
@@ -117,36 +127,28 @@ func main() {
 	fmt.Println("---------------")
 
 	fmt.Println("visit : ", visit)
+
 	for _, r := range visited {
-		for mapGraphK, mapGraphV := range mapGraph {
-			if r == mapGraphK {
-				for _, room := range mapGraphV {
-					for visitK, visitV := range visit {
-						if room == visitK && visitV == false {
-							queues = append(queues, room)
-							visit[visitK] = true
-						}
-					}
-				}
+		neighbors := mapGraph[r]
+		for _, room := range neighbors {
+			if !visit[room] {
+				queues = append(queues, room)
+				visit[room] = true
 			}
 		}
 	}
+
 	fmt.Println("visited : ", visited)
 	fmt.Println("queues : ", queues)
 
 	// implanter queues dans visited
+	visited = append(visited, queues...)
 
 	for _, endRoom := range endRooms {
-		for _, r := range visited {
-			if endRoom == r {
-				checkEndInVisited = append(checkEndInVisited, r)
-			}
+		if visit[endRoom] {
+			checkEndInVisited = append(checkEndInVisited, endRoom)
 		}
 	}
-
-	// if slices.Equal(endRooms, checkEndInVisited) {
-	// 	i = true
-	// }
 
 	fmt.Println("endRoom : ", endRooms)
 	fmt.Println("checkEndInVisited : ", checkEndInVisited)
