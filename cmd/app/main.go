@@ -49,6 +49,11 @@ func main() {
 	fmt.Println("********************")
 	fmt.Println()
 
+	graphBFS(roomNames, startEndRoom, mapGraph)
+
+}
+
+func graphBFS(roomNames []string, startEndRoom, mapGraph map[string][]string) {
 	var queues []string
 	var visited []string
 	endRooms := make(map[string]bool)
@@ -60,15 +65,11 @@ func main() {
 		visit[roomName] = false
 	}
 
-	for startK, startV := range startEndRoom {
-		if startK == "##start" {
-			queues = append(queues, startV...)
-		}
-	}
-
-	for endK, endV := range startEndRoom {
-		if endK == "##end" {
-			for _, v := range endV {
+	for K, V := range startEndRoom {
+		if K == "##start" {
+			queues = append(queues, V...)
+		} else {
+			for _, v := range V {
 				endRooms[v] = false
 			}
 		}
@@ -84,6 +85,8 @@ func main() {
 	// ___________________________________________________________
 	for _, start := range queues {
 		visit[start] = true
+		visited = append(visited, start)
+
 	}
 
 	for len(queues) > 0 {
@@ -92,37 +95,31 @@ func main() {
 
 		for _, neighbor := range mapGraph[current] {
 			if !visit[neighbor] {
+				fmt.Println("----------------")
+				fmt.Printf("%v -> [%v]  \n", current, neighbor)
+				fmt.Println("----------------")
+
 				visit[neighbor] = true
 				queues = append(queues, neighbor)
 				visited = append(visited, neighbor)
 
-				fmt.Println()
-				fmt.Printf("%v -> [%v]  \n", current, neighbor)
-				fmt.Println()
-				fmt.Println("current : ", current)
-				fmt.Println("neighbor : ", neighbor)
-				fmt.Println("visited : ", visited)
-				fmt.Println("queues : ", queues)
-				fmt.Println("visit : ", visit)
-
-				// if !endRooms[] {
-
-				// }
-
 			}
+			// visit[neighbor] = true
+
 			// fmt.Println()
 			// fmt.Printf("%v -> [%v]  \n", current, neighbor)
 			// fmt.Println()
-			// fmt.Println("current : ", current)
-			// fmt.Println("visited : ", visited)
-			// fmt.Println("visit : ", visit)
-			// fmt.Println("queues : ", queues)
-		}
 
-		// fmt.Println("current : ", current)
-		// fmt.Println("visited : ", visited)
-		// fmt.Println("visit : ", visit)
-		// fmt.Println("queues : ", queues)
+			// fmt.Println("current : ", current)
+			// fmt.Println("neighbor : ", neighbor)
+			// fmt.Println("visited : ", visited)
+			// fmt.Println("queues : ", queues)
+			// fmt.Println("visit : ", visit)
+
+			if _, isEnd := endRooms[neighbor]; isEnd {
+				fmt.Printf(">>> Salle de fin atteinte : %v\n", neighbor)
+			}
+		}
 
 	}
 
