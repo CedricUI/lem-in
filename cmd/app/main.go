@@ -6,123 +6,155 @@ import (
 	dataParses "lem-in/pkg/parses/dataParses"
 	"lem-in/pkg/utils"
 	"os"
+	"strings"
 )
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Println("Erreur, il doit y avoir un argument. Exemple : run main.go checkEndInVisited<N°>.txt")
+		fmt.Println("Erreur, il doit y avoir un argument. Exemple : run main.go file.txt")
 		return
 	}
 
 	filePath := os.Args[1]
-
 	lines, err := utils.ReadFile(filePath)
 	if err != nil {
-		fmt.Println("Erreur : ", err)
+		fmt.Println("ERROR: invalid data format")
 		return
 	}
 
 	ants, rooms, links, startEndRoom, err := dataParses.DataParses(lines)
 	if err != nil {
-		fmt.Printf("Erreur de format: %v", err)
+		fmt.Println("ERROR: invalid data format")
 		return
 	}
 
-	fmt.Printf("**** Retour de la func main ****\nants : %d\nrooms : %v\nlinks : %v\nstartEndRoom: %v\n", ants, rooms, links, startEndRoom)
+	// 1. Affichage du fichier d'origine (requis par le sujet)
+	fmt.Println(strings.Join(lines, "\n"))
+	fmt.Println()
 
-	room := parses.ParseRooms(rooms)
+	// 2. Parsing et préparation du graphe
+	roomData := parses.ParseRooms(rooms)
 	var roomNames []string
-	for i := range room {
-		fmt.Printf("Room: %v, X: %v, Y: %v\n", room[i].Name, room[i].X, room[i].Y)
-		roomNames = append(roomNames, room[i].Name)
+	for _, r := range roomData {
+		roomNames = append(roomNames, r.Name)
 	}
-	fmt.Println("roomNames:\n", roomNames)
 
-	link := parses.ParseLinks(links)
-	fmt.Println("links:\n", link)
+	linkData := parses.ParseLinks(links)
+	mapGraph := utils.Graph(linkData)
 
-	mapGraph := utils.Graph(link)
-	fmt.Println("- Tableau des Graph:")
-	fmt.Println(mapGraph)
+	// 3. Lancement du BFS pour trouver le chemin
+	path := graphBFS(roomNames, startEndRoom, mapGraph)
 
-	fmt.Println()
-	fmt.Println("********************")
-	fmt.Println()
+	if len(path) == 0 {
+		fmt.Println("ERROR: no path found")
+		return
+	}
 
-	graphBFS(roomNames, startEndRoom, mapGraph)
-
+	// 4. Déplacement des fourmis
+	moveAnts(ants, path)
 }
 
-func graphBFS(roomNames []string, startEndRoom, mapGraph map[string][]string) {
-	var queues []string
-	var visited []string
-	endRooms := make(map[string]bool)
+func graphBFS(roomNames []string, startEndRoom map[string][]string, mapGraph map[string][]string) []string {
+	queues := []string{}
 	visit := make(map[string]bool)
+	parent := make(map[string]string) // Pour reconstruire le chemin
+	endRooms := make(map[string]bool)
+	
+	var startNode string
+	var endNode string
 
-	// ___________________________________________________________
-
-	for _, roomName := range roomNames {
-		visit[roomName] = false
+	// Initialisation
+	for _, name := range roomNames {
+		visit[name] = false
 	}
 
-	for K, V := range startEndRoom {
-		if K == "##start" {
-			queues = append(queues, V...)
-		} else {
-			for _, v := range V {
-				endRooms[v] = false
-			}
+	for k, V := range startEndRoom {
+		if k == "##start" {
+			startNode = V[0]
+			queues = append(queues, startNode)
+			visit[startNode] = true
+		} else if k == "##end" {
+			endNode = V[0]
+			endRooms[endNode] = true
 		}
 	}
 
-	fmt.Println("queues de départ : ", queues)
-	fmt.Println("endRooms : ", endRooms)
-
-	fmt.Println()
-	fmt.Println("********************")
-	fmt.Println()
-
-	// ___________________________________________________________
-	for _, start := range queues {
-		visit[start] = true
-		visited = append(visited, start)
-
-	}
-
+	found := false
 	for len(queues) > 0 {
 		current := queues[0]
 		queues = queues[1:]
 
+		if current == endNode {
+			found = true
+			break
+		}
+
 		for _, neighbor := range mapGraph[current] {
 			if !visit[neighbor] {
-				fmt.Println("----------------")
-				fmt.Printf("%v -> [%v]  \n", current, neighbor)
-				fmt.Println("----------------")
-
 				visit[neighbor] = true
+				parent[neighbor] = current
 				queues = append(queues, neighbor)
-				visited = append(visited, neighbor)
-
 			}
-			// visit[neighbor] = true
+		}
+	}
 
-			// fmt.Println()
-			// fmt.Printf("%v -> [%v]  \n", current, neighbor)
-			// fmt.Println()
+	// Reconstruction du chemin
+	var path []string
+	if found {
+		curr := endNode
+		for curr != "" {
+			path = append([]string{curr}, path...)
+			curr = parent[curr]
+			if curr == startNode {
+				path = append([]string{startNode}, path...)
+				break
+			}
+		}
+	}
+	return path
+}
 
-			// fmt.Println("current : ", current)
-			// fmt.Println("neighbor : ", neighbor)
-			// fmt.Println("visited : ", visited)
-			// fmt.Println("queues : ", queues)
-			// fmt.Println("visit : ", visit)
+type Ant struct {
+	ID    int
+	Path  []string
+	Index int // Position actuelle dans le slice Path
+}
 
-			if _, isEnd := endRooms[neighbor]; isEnd {
-				fmt.Printf(">>> Salle de fin atteinte : %v\n", neighbor)
+func moveAnts(totalAnts int, path []string) {
+	ants := make([]*Ant, totalAnts)
+	for i := 0; i < totalAnts; i++ {
+		ants[i] = &Ant{ID: i + 1, Path: path, Index: 0}
+	}
+
+	finished := 0
+	for finished < totalAnts {
+		var moves []string
+		occupied := make(map[string]bool)
+
+		for _, ant := range ants {
+			// Si la fourmi n'est pas encore arrivée
+			if ant.Index < len(path)-1 {
+				nextIndex := ant.Index + 1
+				nextRoom := path[nextIndex]
+
+				// La règle : une fourmi par pièce sauf start et end
+				// Mais ici on simplifie car on a un seul chemin
+				if !occupied[nextRoom] || nextRoom == path[len(path)-1] {
+					ant.Index = nextIndex
+					moves = append(moves, fmt.Sprintf("L%d-%s", ant.ID, ant.Path[ant.Index]))
+					
+					// Si ce n'est pas la fin, la pièce est occupée pour ce tour
+					if ant.Index < len(path)-1 {
+						occupied[nextRoom] = true
+					} else {
+						finished++
+					}
+				}
 			}
 		}
 
+		if len(moves) > 0 {
+			fmt.Println(strings.Join(moves, " "))
+		}
 	}
-
-	//_________________________________________________
-
 }
