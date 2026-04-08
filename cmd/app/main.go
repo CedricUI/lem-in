@@ -5,9 +5,24 @@ import (
 	"lem-in/pkg/parses"
 	dataParses "lem-in/pkg/parses/dataParses"
 	"lem-in/pkg/utils"
+	"math"
 	"os"
+	"sort"
 	"strings"
 )
+
+type PathInfo struct {
+	Path   []string
+	AntNbr int
+}
+
+type Ant struct {
+	ID    int
+	Path  []string
+	Index int
+}
+
+var finalPaths [][]string
 
 func main() {
 	if len(os.Args) != 2 {
@@ -24,7 +39,7 @@ func main() {
 
 	ants, rooms, links, startEndRoom, err := dataParses.DataParses(lines)
 	if err != nil {
-		fmt.Println("ERROR: invalid data format")
+		fmt.Println(err)
 		return
 	}
 
@@ -38,117 +53,261 @@ func main() {
 	for _, r := range roomData {
 		roomNames = append(roomNames, r.Name)
 	}
+	fmt.Println()
+	fmt.Println("roomNames : ", roomNames)
+	fmt.Println("startEndRoom : ", startEndRoom)
+	fmt.Println("ants : ", ants)
+	fmt.Println()
 
 	linkData := parses.ParseLinks(links)
 	mapGraph := utils.Graph(linkData)
+	fmt.Println(mapGraph)
 
-	// 3. Lancement du BFS pour trouver le chemin
-	path := graphBFS(roomNames, startEndRoom, mapGraph)
-
-	if len(path) == 0 {
+	// 3. Lancement du DFS pour trouver le chemin
+	start := startEndRoom["##start"][0]
+	graphDFS(startEndRoom, mapGraph, nil, start)
+	if len(finalPaths) == 0 {
 		fmt.Println("ERROR: no path found")
+		return
+	}
+	fmt.Println()
+	fmt.Println("finalPaths :", finalPaths)
+	fmt.Println()
+
+	finalPathsTest := parsespath(startEndRoom)
+
+	fmt.Println()
+	fmt.Println("finalPathsTest :", finalPathsTest)
+	fmt.Println()
+
+	nbrexit := howmanyend(links, start)
+	fmt.Println(nbrexit)
+	selectedpath := selectepath(finalPathsTest, nbrexit)
+	if len(selectedpath) == 0 {
+		fmt.Println("ERROR: no valid path combination found")
 		return
 	}
 
 	// 4. Déplacement des fourmis
-	moveAnts(ants, path)
+	pathInfos := convertToPathInfo(selectedpath)
+	moveAllAnts(ants, pathInfos)
+
 }
 
-func graphBFS(roomNames []string, startEndRoom map[string][]string, mapGraph map[string][]string) []string {
-	queues := []string{}
-	visit := make(map[string]bool)
-	parent := make(map[string]string) // Pour reconstruire le chemin
-	endRooms := make(map[string]bool)
-	
-	var startNode string
-	var endNode string
+/*
+prendre un nombre de chemin a trouver (le nbr de tunel qui menne a la sortie)
+prend tout les chemin possible (fptest) du plus petit au plus grand
+ressort les chemins voulu
+*/
+func selectepath(fptest [][]string, nbr int) [][]string {
+	var bestSet [][]string
 
-	// Initialisation
-	for _, name := range roomNames {
-		visit[name] = false
-	}
+	for i := 0; i < len(fptest); i++ {
+		currentSet := [][]string{fptest[i]}
 
-	for k, V := range startEndRoom {
-		if k == "##start" {
-			startNode = V[0]
-			queues = append(queues, startNode)
-			visit[startNode] = true
-		} else if k == "##end" {
-			endNode = V[0]
-			endRooms[endNode] = true
+		for j := 0; j < len(fptest); j++ {
+			if i == j {
+				continue
+			}
+			if !iscross(currentSet, fptest[j]) {
+				currentSet = append(currentSet, fptest[j])
+			}
+			if len(currentSet) == nbr {
+				return currentSet
+			}
+		}
+
+		// Garde le meilleur ensemble trouvé jusqu'ici
+		if len(currentSet) > len(bestSet) {
+			bestSet = currentSet
 		}
 	}
 
-	found := false
-	for len(queues) > 0 {
-		current := queues[0]
-		queues = queues[1:]
+	return bestSet // jamais nil, au pire le premier chemin seul
+}
 
-		if current == endNode {
-			found = true
-			break
+/*
+retourne false si aucune salle n'as de room qui entre en collision
+*/
+func iscross(selectedpath [][]string, path []string) bool {
+	// salles internes de path
+	inner2 := path[1 : len(path)-1]
+
+	// set pour path
+	set2 := make(map[string]bool)
+	for _, room := range inner2 {
+		set2[room] = true
+	}
+
+	// comparer path avec chaque path de selectedpath
+	for _, p := range selectedpath {
+		if len(p) < 2 {
+			continue
 		}
 
-		for _, neighbor := range mapGraph[current] {
-			if !visit[neighbor] {
-				visit[neighbor] = true
-				parent[neighbor] = current
-				queues = append(queues, neighbor)
+		inner1 := p[1 : len(p)-1]
+
+		for _, room := range inner1 {
+			if set2[room] {
+				return true // salle commune trouvée
 			}
 		}
 	}
 
-	// Reconstruction du chemin
-	var path []string
-	if found {
-		curr := endNode
-		for curr != "" {
-			path = append([]string{curr}, path...)
-			curr = parent[curr]
-			if curr == startNode {
-				path = append([]string{startNode}, path...)
-				break
-			}
+	return false // aucune salle commune
+}
+
+/*
+permet de compter le nombre de chemins menant a la sortie
+*/
+func howmanyend(links []string, start string) int {
+	count := 0
+	for _, link := range links {
+		parts := strings.Split(link, "-")
+		if parts[0] == start || parts[1] == start {
+			count++
 		}
 	}
-	return path
+	return count
 }
 
-type Ant struct {
-	ID    int
-	Path  []string
-	Index int // Position actuelle dans le slice Path
+/*
+trier les chemin en regardant ceux qui on une end
+- du plus petit au plus grand
+*/
+func parsespath(startEndRoom map[string][]string) [][]string {
+	var finalPathsTest [][]string
+
+	for _, finalPath := range finalPaths {
+		if contains(finalPath, startEndRoom["##start"][0]) &&
+			contains(finalPath, startEndRoom["##end"][0]) {
+			finalPathsTest = append(finalPathsTest, finalPath)
+		}
+	}
+
+	// Tri du plus petit chemin au plus grand
+	sort.Slice(finalPathsTest, func(i, j int) bool {
+		return len(finalPathsTest[i]) < len(finalPathsTest[j])
+	})
+
+	return finalPathsTest
 }
 
-func moveAnts(totalAnts int, path []string) {
-	ants := make([]*Ant, totalAnts)
+func contains(slice []string, value string) bool {
+	for _, v := range slice {
+		if v == value {
+			return true
+		}
+	}
+	return false
+}
+
+/*
+retourn tout les chemins possible
+*/
+func graphDFS(startend, graph map[string][]string, path []string, current string) {
+	newPath := append([]string{}, path...)
+	newPath = append(newPath, current)
+
+	if current == startend["##end"][0] {
+		finalPaths = append(finalPaths, newPath)
+		return
+	}
+
+	for _, next := range graph[current] {
+		if !isvisited(next, newPath) {
+			graphDFS(startend, graph, newPath, next)
+		}
+	}
+}
+
+func isvisited(tunel string, path []string) bool {
+
+	for _, cur := range path {
+		if cur == tunel {
+			return true
+		}
+	}
+
+	return false
+
+}
+
+func moveAllAnts(totalAnts int, finalPaths []PathInfo) {
+
+	// --- 1. Distribution des fourmis (inchangée, elle est correcte) ---
 	for i := 0; i < totalAnts; i++ {
-		ants[i] = &Ant{ID: i + 1, Path: path, Index: 0}
+		bestIndex := 0
+		minTime := math.MaxInt32
+
+		for j, p := range finalPaths {
+			finishTime := (len(p.Path) - 1) + p.AntNbr
+			if finishTime < minTime {
+				minTime = finishTime
+				bestIndex = j
+			}
+		}
+		finalPaths[bestIndex].AntNbr++
 	}
 
+	// --- 2. Création des fourmis en alternant les chemins ---
+	// Au lieu de créer toutes les fourmis du chemin 0 puis du chemin 1,
+	// on alterne : fourmi 1 sur chemin 0, fourmi 2 sur chemin 1, etc.
+	// Ainsi L1 et L2 partent ensemble dès le tour 1.
+	var ants []*Ant
+	id := 1
+
+	// Trouver le max d'AntNbr pour savoir combien de "rounds" d'affectation
+	maxAnts := 0
+	for _, p := range finalPaths {
+		if p.AntNbr > maxAnts {
+			maxAnts = p.AntNbr
+		}
+	}
+
+	for round := 0; round < maxAnts; round++ {
+		for _, p := range finalPaths {
+			if round < p.AntNbr {
+				ants = append(ants, &Ant{
+					ID:    id,
+					Path:  p.Path,
+					Index: 0,
+				})
+				id++
+			}
+		}
+	}
+
+	// --- 3. Simulation du déplacement ---
+	// On marque aussi la salle START comme occupée pour éviter
+	// que deux fourmis soient au même endroit
 	finished := 0
+
 	for finished < totalAnts {
 		var moves []string
+		// occupied représente les salles qui seront occupées EN FIN de tour
 		occupied := make(map[string]bool)
 
 		for _, ant := range ants {
-			// Si la fourmi n'est pas encore arrivée
-			if ant.Index < len(path)-1 {
-				nextIndex := ant.Index + 1
-				nextRoom := path[nextIndex]
+			if ant.Index >= len(ant.Path)-1 {
+				continue
+			}
 
-				// La règle : une fourmi par pièce sauf start et end
-				// Mais ici on simplifie car on a un seul chemin
-				if !occupied[nextRoom] || nextRoom == path[len(path)-1] {
-					ant.Index = nextIndex
-					moves = append(moves, fmt.Sprintf("L%d-%s", ant.ID, ant.Path[ant.Index]))
-					
-					// Si ce n'est pas la fin, la pièce est occupée pour ce tour
-					if ant.Index < len(path)-1 {
-						occupied[nextRoom] = true
-					} else {
-						finished++
-					}
+			nextIndex := ant.Index + 1
+			nextRoom := ant.Path[nextIndex]
+			isEnd := nextIndex == len(ant.Path)-1
+
+			occupyKey := nextRoom
+			if isEnd {
+				occupyKey = "end:" + ant.Path[nextIndex-1]
+			}
+
+			if !occupied[occupyKey] {
+				ant.Index = nextIndex
+				moves = append(moves, fmt.Sprintf("L%d-%s", ant.ID, nextRoom))
+				occupied[occupyKey] = true
+				if isEnd {
+					finished++
 				}
 			}
 		}
@@ -157,4 +316,18 @@ func moveAnts(totalAnts int, path []string) {
 			fmt.Println(strings.Join(moves, " "))
 		}
 	}
+}
+
+/*
+prend path et le convertie en pathInfo
+*/
+func convertToPathInfo(paths [][]string) []PathInfo {
+	result := make([]PathInfo, len(paths))
+	for i, p := range paths {
+		result[i] = PathInfo{
+			Path:   p,
+			AntNbr: 0,
+		}
+	}
+	return result
 }

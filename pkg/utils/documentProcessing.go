@@ -41,7 +41,6 @@ func DeleteOptions(lines []string) ([]string, error) {
 			options = append(options, l)
 		}
 	}
-
 	if len(options) < 2 {
 		return nil, fmt.Errorf("Option invalide. Exemple de format : %v, %v\n", start, end)
 	}
@@ -50,7 +49,7 @@ func DeleteOptions(lines []string) ([]string, error) {
 
 		// Si la ligne ne contient pas "start" ni "end",
 		// elle est conservée dans le nouveau tableau.
-		if !(strings.Contains(line, start) || strings.Contains(line, end)) {
+		if !(strings.Contains(line, "#")) {
 			cleanLines = append(cleanLines, line)
 		}
 	}

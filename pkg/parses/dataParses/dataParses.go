@@ -37,7 +37,7 @@ func DataParses(lines []string) (ants int, rooms, links []string, startEndRoom m
 	if err != nil {
 		return 0, nil, nil, nil, fmt.Errorf("Nombre de fourmis invalide: %v\n", err)
 	}
-
+	fmt.Println(newlines)
 	for i := 1; i < len(newlines); i++ {
 		newlines[i] = strings.TrimSpace(newlines[i])
 
