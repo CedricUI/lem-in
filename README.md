@@ -1,5 +1,5 @@
 # Lem-In - Simulateur de Fourmilière
-![Ants](../lem-in/web/asset/boutons-fourmis.png)
+![Ants](web/asset/boutons-fourmis.png)
 <a href="https://fr.freepik.com/vecteurs-libre/boutons-fourmis_23666275.htm#fromView=search&page=1&position=9&uuid=34c6271a-c5b9-42c0-8e67-710cae973fad&query=ants">Image de brgfx sur Freepik</a>
 
 Un simulateur de fourmilière en Go qui trouve les chemins optimaux pour transporter des fourmis d'une pièce de départ à une pièce de destination via un réseau de tunnels.
@@ -8,7 +8,7 @@ Un simulateur de fourmilière en Go qui trouve les chemins optimaux pour transpo
 
 **Objectif :** Créer un programme appelé `lem-in` qui lit un fichier de configuration décrivant une fourmilière et simule le déplacement des fourmis du point de départ (`##start`) au point d'arrivée (`##end`) en empruntant les chemins les plus efficaces.
 
-![lem in zone01](../lem-in/web/asset/lem_in_zone01_schema.gif)
+![lem in zone01](web/asset/lem_in_zone01_schema.gif)
 
 Le programme utilise un algorithme de recherche de chemins (DFS) pour explorer tous les itinéraires possibles et sélectionne les meilleurs chemins non-croisants afin de minimiser le nombre de coups nécessaires.
 
