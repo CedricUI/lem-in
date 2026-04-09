@@ -22,7 +22,7 @@ func main() {
 	filePath := os.Args[1]
 	lines, err := utils.ReadFile(filePath)
 	if err != nil {
-		fmt.Println("ERREUR: format de données invalident.")
+		fmt.Println("ERREUR: format de données invalide.")
 		return
 	}
 
