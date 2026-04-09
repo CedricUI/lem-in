@@ -2,6 +2,7 @@ package dataParses
 
 import "fmt"
 
+// Vérifie si les entrées et les sorties existent.
 func checkStartEndRoom(startEndRoom map[string][]string) error {
 	clesAVerifier := []string{"##start", "##end"}
 

@@ -11,7 +11,7 @@ import (
 func ReadFile(fileName string) ([]string, error) {
 	var lines []string
 
-	file, err := os.Open(fileName)
+	file, err := os.Open("../../tests/" + fileName)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,6 @@ func DeleteOptions(lines []string) ([]string, error) {
 	}
 
 	for _, line := range lines {
-
 		// Si la ligne ne contient pas "start" ni "end",
 		// elle est conservée dans le nouveau tableau.
 		if !(strings.Contains(line, "#")) {
