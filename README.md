@@ -1,5 +1,5 @@
 # Lem-In - Simulateur de Fourmilière
-![Ants](/web/asset/boutons-fourmis.png)
+![Ants](https://zone01normandie.org/git/cboucher/lem-in/src/branch/feat/bfs/web/asset/boutons-fourmis.png)
 <a href="https://fr.freepik.com/vecteurs-libre/boutons-fourmis_23666275.htm#fromView=search&page=1&position=9&uuid=34c6271a-c5b9-42c0-8e67-710cae973fad&query=ants">Image de brgfx sur Freepik</a>
 
 Un simulateur de fourmilière en Go qui trouve les chemins optimaux pour transporter des fourmis d'une pièce de départ à une pièce de destination via un réseau de tunnels.
